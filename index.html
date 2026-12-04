@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e87516">
+<title>Dukaan Saathi – आपके व्यापार का साथी</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff8ef;color:#29221c}
+header{background:linear-gradient(135deg,#a94308,#f28a24);color:white;padding:25px 16px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+main{max-width:760px;margin:auto;padding:15px}
+.intro{text-align:center;padding:12px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool{background:white;border:1px solid #f0dfcc;border-radius:14px;padding:15px;box-shadow:0 2px 8px #0000000b}
+.tool h3{margin:0 0 12px;color:#a94308;font-size:17px}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 10px;border:1px solid #d8c8b8;border-radius:8px;font-size:15px;background:white}
+button{border:0;border-radius:9px;padding:11px 14px;background:#e87516;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:active{opacity:.8}
+.result{margin-top:10px;padding:10px;background:#fff2df;border-radius:8px;min-height:20px;overflow-wrap:anywhere;font-weight:bold}
+.full{grid-column:1/-1}
+footer{text-align:center;padding:25px;color:#76685d;font-size:13px}
+@media(max-width:480px){.tools{grid-template-columns:1fr}header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛍️ Dukaan Saathi</h1>
+<p>आपके छोटे व्यापार और दुकान का डिजिटल साथी</p>
+</header>
+<main>
+<div class="intro">
+<h2>नमस्ते दुकानदार जी! 🙏</h2>
+<p>अपने व्यापार का हिसाब अब आसानी से करें।</p>
+</div>
+<div class="tools">
+
+<section class="tool">
+<h3>🧮 मुनाफ़ा कैलकुलेटर</h3>
+<label>खरीद मूल्य (₹)</label><input id="buy" type="number" min="0" placeholder="जैसे 500">
+<label>बिक्री मूल्य (₹)</label><input id="sell" type="number" min="0" placeholder="जैसे 700">
+<label>अन्य खर्च (₹)</label><input id="expense" type="number" min="0" value="0">
+<label>कुल मात्रा</label><input id="qty" type="number" min="1" value="1">
+<button onclick="profit()">हिसाब करें</button>
+<div class="result" id="profitResult">परिणाम यहाँ दिखेगा</div>
+</section>
+
+<section class="tool">
+<h3>🧾 GST कैलकुलेटर</h3>
+<label>राशि (₹)</label><input id="gstAmount" type="number" min="0" placeholder="राशि लिखें">
+<label>GST दर</label>
+<select id="gstRate"><option value="0">0%</option><option value="3">3%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select>
+<label>राशि का प्रकार</label>
+<select id="gstType"><option value="add">GST अलग से जोड़ें</option><option value="include">राशि में GST शामिल है</option></select>
+<button onclick="gst()">GST निकालें</button>
+<div class="result" id="gstResult">परिणाम यहाँ दिखेगा</div>
+</section>
+
+<section class="tool">
+<h3>🏷️ डिस्काउंट कैलकुलेटर</h3>
+<label>मूल कीमत (₹)</label><input id="price" type="number" min="0" placeholder="जैसे 1000">
+<label>छूट (%)</label><input id="discount" type="number" min="0" max="100" placeholder="जैसे 20">
+<button onclick="discountCalc()">छूट निकालें</button>
+<div class="result" id="discountResult">परिणाम यहाँ दिखेगा</div>
+</section>
+
+<section class="tool">
+<h3>🚚 डिलीवरी खर्च कैलकुलेटर</h3>
+<label>कूरियर खर्च (₹)</label><input id="courier" type="number" min="0" placeholder="जैसे 60">
+<label>पैकिंग खर्च (₹)</label><input id="packing" type="number" min="0" placeholder="जैसे 15">
+<label>अन्य खर्च (₹)</label><input id="otherDelivery" type="number" min="0" value="0">
+<button onclick="delivery()">कुल खर्च निकालें</button>
+<div class="result" id="deliveryResult">परिणाम यहाँ दिखेगा</div>
+</section>
+
+<section class="tool full">
+<h3>📄 बिल मेकर</h3>
+<label>दुकान का नाम</label><input id="shop" placeholder="दुकान का नाम">
+<label>ग्राहक का नाम</label><input id="customer" placeholder="ग्राहक का नाम">
+<label>सामान का विवरण</label><input id="item" placeholder="सामान का नाम">
+<label>मात्रा</label><input id="billQty" type="number" min="1" value="1">
+<label>एक सामान की कीमत (₹)</label><input id="billPrice" type="number" min="0" placeholder="कीमत">
+<button onclick="makeBill()">बिल बनाएँ</button>
+<button onclick="window.print()">बिल प्रिंट करें</button>
+<div class="result" id="billResult">आपका बिल यहाँ दिखेगा</div>
+</section>
+
+<section class="tool full">
+<h3>📲 WhatsApp सेल कैप्शन मेकर</h3>
+<label>प्रोडक्ट का नाम</label><input id="productName" placeholder="जैसे स्मार्ट वॉच">
+<label>कीमत (₹)</label><input id="productPrice" type="number" min="0" placeholder="जैसे 999">
+<label>ऑफर या खासियत</label><textarea id="offer" rows="2" placeholder="जैसे शानदार ऑफर, सीमित स्टॉक"></textarea>
+<label>संपर्क नंबर (वैकल्पिक)</label><input id="contact" placeholder="मोबाइल नंबर">
+<button onclick="caption()">कैप्शन बनाएँ</button>
+<button onclick="shareCaption()">WhatsApp पर भेजें</button>
+<div class="result" id="captionResult">आपका कैप्शन यहाँ दिखेगा</div>
+</section>
+
+</div>
+</main>
+<footer>© Dukaan Saathi | सरल व्यापार, बेहतर हिसाब</footer>
+<script>
+const val=id=>Number(document.getElementById(id).value)||0;
+const money=n=>'₹'+n.toFixed(2);
+function profit(){
+let b=val('buy'),s=val('sell'),e=val('expense'),q=val('qty');
+if(b<0||s<0||e<0||q<=0){alert('कृपया सही राशि और मात्रा भरें');return}
+let p=(s-b)*q-e;
+document.getElementById('profitResult').innerHTML='कुल मुनाफ़ा/नुकसान: '+money(p)+'<br>प्रति सामान: '+money(p/q);
+}
+function gst(){
+let a=val('gstAmount'),r=val('gstRate')/100;
+if(a<0){alert('सही राशि भरें');return}
+let base= a, tax=0,total=0;
+if(document.getElementById('gstType').value==='add'){tax=a*r;total=a+tax}
+else{base=a/(1+r);tax=a-base;total=a}
+document.getElementById('gstResult').innerHTML='मूल राशि: '+money(base)+'<br>GST: '+money(tax)+'<br>कुल राशि: '+money(total);
+}
+function discountCalc(){
+let p=val('price'),d=val('discount');
+if(p<0||d<0||d>100){alert('कीमत सही भरें और छूट 0 से 100 के बीच रखें');return}
+let cut=p*d/100;
+document.getElementById('discountResult').innerHTML='छूट: '+money(cut)+'<br>अंतिम कीमत: '+money(p-cut);
+}
+function delivery(){
+let total=val('courier')+val('packing')+val('otherDelivery');
+document.getElementById('deliveryResult').innerHTML='कुल डिलीवरी खर्च: '+money(total);
+}
+function makeBill(){
+let shop=document.getElementById('shop').value.trim(),customer=document.getElementById('customer').value.trim(),item=document.getElementById('item').value.trim(),q=val('billQty'),p=val('billPrice');
+if(!item||q<=0||p<0){alert('सामान, सही मात्रा और कीमत भरें');return}
+let total=q*p;
+document.getElementById('billResult').innerHTML='<b>'+escapeHTML(shop||'दुकान')+'</b><br>ग्राहक: '+escapeHTML(customer||'ग्राहक')+'<br>सामान: '+escapeHTML(item)+'<br>मात्रा: '+q+'<br>कीमत: '+money(p)+'<br><b>कुल: '+money(total)+'</b>';
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function caption(){
+let n=document.getElementById('productName').value.trim(),p=val('productPrice'),o=document.getElementById('offer').value.trim(),c=document.getElementById('contact').value.trim();
+if(!n){alert('प्रोडक्ट का नाम लिखें');return}
+let t='🔥 शानदार ऑफर! 🔥\n'+n+'\nकीमत: ₹'+p+'\n'+o+'\n'+(c?'संपर्क: '+c+'\n':'')+'ऑर्डर करने के लिए अभी संपर्क करें।';
+document.getElementById('captionResult').textContent=t;
+}
+function shareCaption(){
+let t=document.getElementById('captionResult').textContent;
+if(t==='आपका कैप्शन यहाँ दिखेगा'){alert('पहले कैप्शन बनाएँ');return}
+window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+</script>
+</body>
+</html>
