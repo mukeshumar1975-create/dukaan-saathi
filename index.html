@@ -80,14 +80,46 @@ footer{text-align:center;padding:25px;color:#76685d;font-size:13px}
 </section>
 
 <section class="tool full">
-<h3>📄 बिल मेकर</h3>
-<label>दुकान का नाम</label><input id="shop" placeholder="दुकान का नाम">
-<label>ग्राहक का नाम</label><input id="customer" placeholder="ग्राहक का नाम">
-<label>सामान का विवरण</label><input id="item" placeholder="सामान का नाम">
-<label>मात्रा</label><input id="billQty" type="number" min="1" value="1">
-<label>एक सामान की कीमत (₹)</label><input id="billPrice" type="number" min="0" placeholder="कीमत">
-<button onclick="makeBill()">बिल बनाएँ</button>
-<button onclick="window.print()">बिल प्रिंट करें</button>
+<h3>📄 स्मार्ट बिल मेकर – अनेक सामान जोड़ें</h3>
+
+<label>दुकान का नाम</label>
+<input id="shop" placeholder="दुकान का नाम">
+
+<label>ग्राहक का नाम</label>
+<input id="customer" placeholder="ग्राहक का नाम">
+
+<div id="billItems">
+<div class="bill-row">
+<label>सामान का नाम</label>
+<input class="billItem" placeholder="जैसे चावल">
+
+<label>मात्रा</label>
+<input class="billQty" type="number" min="0.01" step="0.01" value="1">
+
+<label>इकाई</label>
+<select class="billUnit">
+<option>पीस</option>
+<option>किलो</option>
+<option>ग्राम</option>
+<option>लीटर</option>
+<option>मिलीलीटर</option>
+<option>मीटर</option>
+<option>पैकेट</option>
+<option>डिब्बा</option>
+</select>
+
+<label>प्रति इकाई कीमत (₹)</label>
+<input class="billPrice" type="number" min="0" placeholder="कीमत">
+
+<button type="button" onclick="removeBillRow(this)">यह सामान हटाएँ</button>
+<hr>
+</div>
+</div>
+
+<button type="button" onclick="addBillRow()">+ दूसरा सामान जोड़ें</button>
+<button type="button" onclick="makeBill()">पूरा बिल बनाएँ</button>
+<button type="button" onclick="window.print()">बिल प्रिंट करें</button>
+
 <div class="result" id="billResult">आपका बिल यहाँ दिखेगा</div>
 </section>
 
@@ -136,11 +168,82 @@ function delivery(){
 let total=val('courier')+val('packing')+val('otherDelivery');
 document.getElementById('deliveryResult').innerHTML='कुल डिलीवरी खर्च: '+money(total);
 }
+function addBillRow(){
+const container=document.getElementById('billItems');
+const row=document.createElement('div');
+row.className='bill-row';
+row.innerHTML=`
+<label>सामान का नाम</label>
+<input class="billItem" placeholder="जैसे चावल">
+
+<label>मात्रा</label>
+<input class="billQty" type="number" min="0.01" step="0.01" value="1">
+
+<label>इकाई</label>
+<select class="billUnit">
+<option>पीस</option>
+<option>किलो</option>
+<option>ग्राम</option>
+<option>लीटर</option>
+<option>मिलीलीटर</option>
+<option>मीटर</option>
+<option>पैकेट</option>
+<option>डिब्बा</option>
+</select>
+
+<label>प्रति इकाई कीमत (₹)</label>
+<input class="billPrice" type="number" min="0" placeholder="कीमत">
+
+<button type="button" onclick="removeBillRow(this)">यह सामान हटाएँ</button>
+<hr>`;
+container.appendChild(row);
+}
+
+function removeBillRow(button){
+const rows=document.querySelectorAll('#billItems .bill-row');
+if(rows.length<=1){
+alert('कम से कम एक सामान रखना जरूरी है');
+return;
+}
+button.closest('.bill-row').remove();
+}
+
 function makeBill(){
-let shop=document.getElementById('shop').value.trim(),customer=document.getElementById('customer').value.trim(),item=document.getElementById('item').value.trim(),q=val('billQty'),p=val('billPrice');
-if(!item||q<=0||p<0){alert('सामान, सही मात्रा और कीमत भरें');return}
-let total=q*p;
-document.getElementById('billResult').innerHTML='<b>'+escapeHTML(shop||'दुकान')+'</b><br>ग्राहक: '+escapeHTML(customer||'ग्राहक')+'<br>सामान: '+escapeHTML(item)+'<br>मात्रा: '+q+'<br>कीमत: '+money(p)+'<br><b>कुल: '+money(total)+'</b>';
+const shop=document.getElementById('shop').value.trim();
+const customer=document.getElementById('customer').value.trim();
+const rows=document.querySelectorAll('#billItems .bill-row');
+let total=0,items=[];
+
+for(const row of rows){
+const name=row.querySelector('.billItem').value.trim();
+const qty=Number(row.querySelector('.billQty').value);
+const unit=row.querySelector('.billUnit').value;
+const price=Number(row.querySelector('.billPrice').value);
+
+if(!name||!Number.isFinite(qty)||qty<=0||
+!Number.isFinite(price)||price<0){
+alert('हर सामान का नाम, सही मात्रा और कीमत भरें');
+return;
+}
+
+const amount=qty*price;
+total+=amount;
+items.push(
+'<tr><td>'+escapeHTML(name)+'</td>'+
+'<td>'+qty+' '+escapeHTML(unit)+'</td>'+
+'<td>'+money(price)+'</td>'+
+'<td>'+money(amount)+'</td></tr>'
+);
+}
+
+let html='<h3>'+escapeHTML(shop||'दुकान')+'</h3>'+
+'<p>ग्राहक: '+escapeHTML(customer||'ग्राहक')+'</p>'+
+'<table style="width:100%;border-collapse:collapse" border="1" cellpadding="6">'+
+'<tr><th>सामान</th><th>मात्रा</th><th>दर</th><th>रकम</th></tr>'+
+items.join('')+'</table>'+
+'<h3>कुल बिल: '+money(total)+'</h3>';
+
+document.getElementById('billResult').innerHTML=html;
 }
 function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function caption(){
