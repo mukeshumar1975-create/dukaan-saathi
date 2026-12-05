@@ -137,6 +137,37 @@ footer{text-align:center;padding:25px;color:#76685d;font-size:13px}
 
 </div>
 </main>
+<section class="tool full" id="showroom">
+<h3>🏪 मेरा डिजिटल शोरूम</h3>
+<p>अपने सामान को ऑनलाइन दिखाएँ और ग्राहकों से WhatsApp पर ऑर्डर पाएँ।</p>
+
+<label>दुकान का नाम</label>
+<input id="showShop" placeholder="जैसे Mukesh Deals Hub">
+
+<label>दुकान का मोबाइल नंबर</label>
+<input id="showPhone" type="tel" placeholder="10 अंकों का मोबाइल नंबर">
+
+<label>प्रोडक्ट का नाम</label>
+<input id="showProduct" placeholder="सामान का नाम">
+
+<label>प्रोडक्ट की कीमत (₹)</label>
+<input id="showPrice" type="number" min="0" placeholder="कीमत">
+
+<label>प्रोडक्ट का विवरण / उपयोग</label>
+<textarea id="showDescription" placeholder="सामान की जानकारी लिखें"></textarea>
+
+<label>उपलब्धता</label>
+<select id="showStock">
+<option value="उपलब्ध है">स्टॉक में उपलब्ध</option>
+<option value="ऑर्डर पर उपलब्ध">ऑर्डर पर उपलब्ध</option>
+</select>
+
+<button type="button" onclick="addShowProduct()">शोरूम में सामान जोड़ें</button>
+
+<div class="result" id="showroomResult">
+आपका डिजिटल शोरूम यहाँ दिखेगा।
+</div>
+</section>
 <footer>
 © Dukaan Saathi | सरल व्यापार, बेहतर हिसाब<br>
 <a href="privacy.html">गोपनीयता नीति</a> |
@@ -286,6 +317,59 @@ message+='\n*'+total.textContent+'*';
 window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank');
 }
 function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let showroomProducts=[];
+
+function addShowProduct(){
+const shop=document.getElementById('showShop').value.trim();
+const phone=document.getElementById('showPhone').value.trim();
+const name=document.getElementById('showProduct').value.trim();
+const priceText=document.getElementById('showPrice').value.trim();
+const price=Number(priceText);
+const description=document.getElementById('showDescription').value.trim();
+const stock=document.getElementById('showStock').value;
+
+if(!shop||!phone||!name||!description||
+!priceText||!Number.isFinite(price)||price<0){
+alert('दुकान, मोबाइल, सामान, विवरण और सही कीमत भरें');
+return;
+}
+
+if(!/^[6-9]\d{9}$/.test(phone)){
+alert('10 अंकों का सही भारतीय मोबाइल नंबर भरें');
+return;
+}
+
+showroomProducts.push({name,price,description,stock});
+
+let html='<h3>'+escapeHTML(shop)+'</h3>';
+
+showroomProducts.forEach(product=>{
+html+='<hr><h4>'+escapeHTML(product.name)+'</h4>'+
+'<p>कीमत: '+money(product.price)+'</p>'+
+'<p>'+escapeHTML(product.description)+'</p>'+
+'<p>स्थिति: '+escapeHTML(product.stock)+'</p>'+
+'<button type="button" onclick="orderShowProduct('+ 
+(showroomProducts.indexOf(product))+')">WhatsApp पर ऑर्डर करें</button>';
+});
+
+document.getElementById('showroomResult').innerHTML=html;
+document.getElementById('showProduct').value='';
+document.getElementById('showPrice').value='';
+document.getElementById('showDescription').value='';
+}
+
+function orderShowProduct(index){
+const product=showroomProducts[index];
+const phone=document.getElementById('showPhone').value.trim();
+const shop=document.getElementById('showShop').value.trim();
+
+const message='नमस्ते '+shop+
+', मुझे यह सामान ऑर्डर करना है: '+product.name+
+'\nकीमत: '+money(product.price)+
+'\nउपलब्धता: '+product.stock;
+
+window.open('https://wa.me/91'+phone+'?text='+encodeURIComponent(message),'_blank');
+}
 function caption(){
 let n=document.getElementById('productName').value.trim(),p=val('productPrice'),o=document.getElementById('offer').value.trim(),c=document.getElementById('contact').value.trim();
 if(!n){alert('प्रोडक्ट का नाम लिखें');return}
