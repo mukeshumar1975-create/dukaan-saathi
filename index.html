@@ -119,6 +119,7 @@ footer{text-align:center;padding:25px;color:#76685d;font-size:13px}
 <button type="button" onclick="addBillRow()">+ दूसरा सामान जोड़ें</button>
 <button type="button" onclick="makeBill()">पूरा बिल बनाएँ</button>
 <button type="button" onclick="window.print()">बिल प्रिंट करें</button>
+<button type="button" onclick="shareBill()">📲 WhatsApp पर बिल भेजें</button>
 
 <div class="result" id="billResult">आपका बिल यहाँ दिखेगा</div>
 </section>
@@ -236,7 +237,12 @@ items.push(
 );
 }
 
+const today=new Date().toLocaleDateString('hi-IN');
+const billNo='DS-'+Date.now();
+
 let html='<h3>'+escapeHTML(shop||'दुकान')+'</h3>'+
+'<p>बिल नंबर: '+billNo+'</p>'+
+'<p>तारीख: '+today+'</p>'+
 '<p>ग्राहक: '+escapeHTML(customer||'ग्राहक')+'</p>'+
 '<table style="width:100%;border-collapse:collapse" border="1" cellpadding="6">'+
 '<tr><th>सामान</th><th>मात्रा</th><th>दर</th><th>रकम</th></tr>'+
@@ -244,6 +250,40 @@ items.join('')+'</table>'+
 '<h3>कुल बिल: '+money(total)+'</h3>';
 
 document.getElementById('billResult').innerHTML=html;
+}
+function shareBill(){
+const result=document.getElementById('billResult');
+
+if(!result.querySelector('table')){
+alert('पहले पूरा बिल बनाएँ');
+return;
+}
+
+const shop=document.getElementById('shop').value.trim()||'दुकान';
+const customer=document.getElementById('customer').value.trim()||'ग्राहक';
+
+let message='🧾 *'+shop+'*\n';
+message+='बिल नंबर: '+result.querySelector('p').textContent+'\n';
+message+='तारीख: '+result.querySelectorAll('p')[1].textContent+'\n';
+message+='ग्राहक: '+customer+'\n\n';
+
+const rows=result.querySelectorAll('table tr');
+
+rows.forEach((row,index)=>{
+const cells=row.querySelectorAll('th,td');
+if(index===0){
+message+='सामान | मात्रा | दर | रकम\n';
+}else{
+message+=Array.from(cells).map(cell=>cell.textContent.trim()).join(' | ')+'\n';
+}
+});
+
+const total=result.querySelector('h3:last-child');
+if(total){
+message+='\n*'+total.textContent+'*';
+}
+
+window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank');
 }
 function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function caption(){
